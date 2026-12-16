@@ -1,0 +1,81 @@
+package com.grupo5.apipedidosreactiva.service;
+
+import com.grupo5.apipedidosreactiva.model.Pedido;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+
+@Service
+public class PedidoService {
+
+    private final List<Pedido> pedidos = new ArrayList<>();
+
+    // Programación funcional
+    private final Predicate<Pedido> pedidoAprobado =
+            pedido -> pedido.getEstado().equalsIgnoreCase("APROBADO")
+                    && pedido.getTotal() >= 100;
+
+    private final Function<Pedido, String> obtenerClienteMayusculas =
+            pedido -> pedido.getCliente().toUpperCase();
+
+    private final Consumer<Pedido> mostrarResumen =
+            pedido -> System.out.println("Pedido: " + pedido);
+
+    private final Supplier<String> mensajeEstado =
+            () -> "Consulta de pedidos realizada correctamente";
+
+    public PedidoService() {
+
+        pedidos.add(new Pedido(1L, "Ana", 150.0, "APROBADO"));
+        pedidos.add(new Pedido(2L, "Carlos", 100.0, "APROBADO"));
+        pedidos.add(new Pedido(3L, "Maria", 80.0, "PENDIENTE"));
+        pedidos.add(new Pedido(4L, "Ana", 200.0, "APROBADO"));
+        pedidos.add(new Pedido(5L, "Pedro", 50.0, "PENDIENTE"));
+        pedidos.add(new Pedido(6L, "Luis", 120.0, "APROBADO"));
+    }
+
+    // Obtener todos los pedidos
+    public Flux<Pedido> obtenerTodos() {
+        return Flux.fromIterable(pedidos);
+    }
+
+    // Obtener pedidos aprobados con total mayor o igual a 100
+    public Flux<Pedido> obtenerAprobados() {
+        return Flux.fromIterable(pedidos)
+                .filter(pedidoAprobado);
+    }
+
+    // Buscar pedido por ID
+    public Mono<Pedido> obtenerPorId(Long id) {
+        return Flux.fromIterable(pedidos)
+                .filter(pedido -> pedido.getId().equals(id))
+                .next();
+    }
+
+    // Obtener nombres únicos de clientes ordenados
+    public List<String> obtenerClientesUnicosOrdenados() {
+        return pedidos.stream()
+                .map(obtenerClienteMayusculas)
+                .distinct()
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    // Mostrar resumen de pedidos
+    public void mostrarResumenPedidos() {
+        pedidos.forEach(mostrarResumen);
+    }
+
+    // Mensaje de estado
+    public String obtenerMensajeEstado() {
+        return mensajeEstado.get();
+    }
+}
