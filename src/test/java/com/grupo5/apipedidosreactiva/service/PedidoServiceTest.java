@@ -1,7 +1,11 @@
+
 package com.grupo5.apipedidosreactiva.service;
 
+import com.grupo5.apipedidosreactiva.model.Pedido;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
 import java.util.List;
@@ -14,6 +18,7 @@ class PedidoServiceTest {
 
     @BeforeEach
     void setUp() {
+        // Arrange: preparar el servicio antes de cada prueba
         pedidoService = new PedidoService();
     }
 
@@ -21,16 +26,30 @@ class PedidoServiceTest {
     @Test
     void obtenerTodosDebeRetornarSeisPedidos() {
 
-        StepVerifier.create(pedidoService.obtenerTodos())
+        // Arrange
+        PedidoService servicio = pedidoService;
+
+        // Act
+        Flux<Pedido> resultado = servicio.obtenerTodos();
+
+        // Assert
+        StepVerifier.create(resultado)
                 .expectNextCount(6)
                 .verifyComplete();
     }
 
-    // Prueba 2: Obtener pedidos aprobados con total mayor o igual a 100
+    // Prueba 2: Obtener pedidos aprobados con total >= 100
     @Test
     void obtenerAprobadosDebeRetornarCuatroPedidos() {
 
-        StepVerifier.create(pedidoService.obtenerAprobados())
+        // Arrange
+        PedidoService servicio = pedidoService;
+
+        // Act
+        Flux<Pedido> resultado = servicio.obtenerAprobados();
+
+        // Assert
+        StepVerifier.create(resultado)
                 .expectNextMatches(pedido ->
                         pedido.getEstado().equals("APROBADO")
                                 && pedido.getTotal() >= 100)
@@ -50,7 +69,14 @@ class PedidoServiceTest {
     @Test
     void obtenerAprobadosNoDebeIncluirPendientes() {
 
-        StepVerifier.create(pedidoService.obtenerAprobados())
+        // Arrange
+        PedidoService servicio = pedidoService;
+
+        // Act
+        Flux<Pedido> resultado = servicio.obtenerAprobados();
+
+        // Assert
+        StepVerifier.create(resultado)
                 .expectNextMatches(pedido ->
                         !pedido.getEstado().equals("PENDIENTE"))
                 .expectNextMatches(pedido ->
@@ -66,11 +92,16 @@ class PedidoServiceTest {
     @Test
     void obtenerClientesUnicosDebeEstarOrdenado() {
 
-        List<String> clientes =
-                pedidoService.obtenerClientesUnicosOrdenados();
+        // Arrange
+        PedidoService servicio = pedidoService;
 
+        // Act
+        List<String> clientes =
+                servicio.obtenerClientesUnicosOrdenados();
+
+        // Assert
         assertEquals(
-                List.of("ANA", "CARLOS", "LUIS", "MARIA", "PEDRO"),
+                List.of("ANA", "CARLOS", "LUIS"),
                 clientes
         );
     }
@@ -79,7 +110,16 @@ class PedidoServiceTest {
     @Test
     void obtenerPorIdInexistenteDebeRetornarVacio() {
 
-        StepVerifier.create(pedidoService.obtenerPorId(99L))
+        // Arrange
+        PedidoService servicio = pedidoService;
+        Long idInexistente = 99L;
+
+        // Act
+        Mono<Pedido> resultado =
+                servicio.obtenerPorId(idInexistente);
+
+        // Assert
+        StepVerifier.create(resultado)
                 .verifyComplete();
     }
 }

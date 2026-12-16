@@ -1,3 +1,4 @@
+
 package com.grupo5.apipedidosreactiva.service;
 
 import com.grupo5.apipedidosreactiva.model.Pedido;
@@ -18,17 +19,20 @@ public class PedidoService {
 
     private final List<Pedido> pedidos = new ArrayList<>();
 
-    // Programación funcional
+    // Predicate: identifica pedidos aprobados con total >= 100
     private final Predicate<Pedido> pedidoAprobado =
             pedido -> pedido.getEstado().equalsIgnoreCase("APROBADO")
                     && pedido.getTotal() >= 100;
 
+    // Function: convierte el nombre del cliente a mayúsculas
     private final Function<Pedido, String> obtenerClienteMayusculas =
             pedido -> pedido.getCliente().toUpperCase();
 
+    // Consumer: muestra el resumen de cada pedido en consola
     private final Consumer<Pedido> mostrarResumen =
             pedido -> System.out.println("Pedido: " + pedido);
 
+    // Supplier: proporciona un mensaje de estado
     private final Supplier<String> mensajeEstado =
             () -> "Consulta de pedidos realizada correctamente";
 
@@ -60,9 +64,10 @@ public class PedidoService {
                 .next();
     }
 
-    // Obtener nombres únicos de clientes ordenados
+    // Obtener clientes de pedidos aprobados, sin duplicados y ordenados
     public List<String> obtenerClientesUnicosOrdenados() {
         return pedidos.stream()
+                .filter(pedidoAprobado)
                 .map(obtenerClienteMayusculas)
                 .distinct()
                 .sorted()
@@ -74,7 +79,7 @@ public class PedidoService {
         pedidos.forEach(mostrarResumen);
     }
 
-    // Mensaje de estado
+    // Obtener mensaje de estado
     public String obtenerMensajeEstado() {
         return mensajeEstado.get();
     }
