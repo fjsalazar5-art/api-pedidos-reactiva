@@ -38,17 +38,18 @@ public class PedidoService {
 
     public PedidoService() {
 
-        pedidos.add(new Pedido(1L, "Ana", 150.0, "APROBADO"));
+        pedidos.add(new Pedido(1L, "Luis", 150.0, "APROBADO"));
         pedidos.add(new Pedido(2L, "Carlos", 100.0, "APROBADO"));
         pedidos.add(new Pedido(3L, "Maria", 80.0, "PENDIENTE"));
         pedidos.add(new Pedido(4L, "Ana", 200.0, "APROBADO"));
-        pedidos.add(new Pedido(5L, "Pedro", 50.0, "PENDIENTE"));
-        pedidos.add(new Pedido(6L, "Luis", 120.0, "APROBADO"));
+        pedidos.add(new Pedido(5L, "Carlos", 300.0, "PENDIENTE"));
+        pedidos.add(new Pedido(6L, "Ana", 120.0, "APROBADO"));
     }
 
-    // Obtener todos los pedidos
+    // Obtener todos los pedidos y mostrar su resumen de forma reactiva
     public Flux<Pedido> obtenerTodos() {
-        return Flux.fromIterable(pedidos);
+        return Flux.fromIterable(pedidos)
+                .doOnNext(mostrarResumen);
     }
 
     // Obtener pedidos aprobados con total mayor o igual a 100
